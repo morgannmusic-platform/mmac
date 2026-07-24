@@ -3,200 +3,162 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Lecteur .MMAC - Morgann Music</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #ffffff;
-            color: #fff;
-            padding: 20px;
-        }
-
-        .card {
-            background: #ffffff;
-            padding: 25px;
-            border-radius: 35px;
-            max-width: 500px;
-            margin: 0 auto;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.753);
-        }
-
-        h2 {
-            color: #FC8FB0;
-            text-align: center;
-            margin-top: 0;
-        }
-
-        input[type="file"] {
-            width: 100%;
-            padding: 8px;
-            border-radius: 50px;
-            border: 1px solid #333;
-            background: #f0f0f0;
-            color: #000000;
-            box-sizing: border-box;
-        }
-
-        .controls {
-            margin-top: 20px;
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
-
-        button {
-            padding: 10px 20px;
-            border-radius: 50px;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-play {
-            background: #FC8FB0;
-            color: #ffffff;
-        }
-
-        .btn-loop {
-            background: #444;
-            color: #fff;
-        }
-
-        .btn-loop.active {
-            background: #ffffff;
-            color: #FC8FB0;
-            border: #FC8FB0 1px solid;
-        }
-
-        .info {
-            margin-top: 15px;
-            width: 100%;
-            padding: 8px;
-            border-radius: 50px;
-            border: 1px solid #333;
-            background: #f0f0f0;
-            color: #000000;
-            box-sizing: border-box;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morgann Music Player - Morgann Music Platforms</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+    <div class="background-vibe"></div>
 
-    <div class="card">
-        <h2>Lecteur .MMAC</h2>
+    <main class="glass-container player-mode">
+        <header>
+            <div class="logo">Morgann Music CP</div>
+            <h1>Music Player</h1>
+            <p class="subtitle">Morgann Music Platforms</p>
+        </header>
 
-        <input type="file" id="mmacInput" accept=".mmac">
+        <section class="player-box">
+            <div class="file-loader" id="player-drop-zone" onclick="document.getElementById('musicInput').click()">
+                <p>Importer un fichier <span>.mmlac</span> ou <span>.mmac</span></p>
+                <p class="or-text">OU</p>
+                <button type="button" class="btn-browse">SÉLECTIONNER</button>
+                <input type="file" id="musicInput" accept=".mmlac,.mmac" hidden>
+            </div>
 
-        <div class="controls">
-            <button class="btn-play" id="playBtn" onclick="togglePlay()" disabled>Lecture</button>
-            <button class="btn-loop active" id="loopBtn" onclick="toggleLoop()">Boucle : activé</button>
-        </div>
+            <!-- Visualiseur / Pochette -->
+            <div class="album-art">
+                <div class="disc-vinyl"></div>
+            </div>
 
-        <div class="info" id="infoBox">
-            Charge un fichier .mmac pour voir les détails de la boucle.
-        </div>
-    </div>
+            <!-- Infos Morceau -->
+            <div class="track-info">
+                <h2 id="fileName">En attente de lecture...</h2>
+                <p id="fileTypeLabel" class="badge">Format détecté : --</p>
+            </div>
+
+            <!-- Barre de progression -->
+            <div class="progress-container">
+                <input type="range" id="progressBar" value="0" max="100">
+                <div class="time-display">
+                    <span id="currentTime">00:00</span>
+                    <span id="totalTime">00:00</span>
+                </div>
+            </div>
+
+            <!-- Contrôles -->
+            <div class="player-controls">
+                <button class="btn-icon" id="loopBtn" title="Activer la boucle">
+                    <svg viewBox="0 0 24 24" width="24" height="24">
+                        <path fill="currentColor"
+                            d="M12 4V1L8 5l4 3V5c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 13.95 20 12.54 20 11c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 9.05 4 10.46 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z" />
+                    </svg>
+                </button>
+
+                <button class="btn-play" id="playBtn">PLAY</button>
+
+                <button class="btn-icon" onclick="location.href='index.html'" title="Retour à l'encodeur">
+                    <svg viewBox="0 0 24 24" width="24" height="24">
+                        <path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+    </main>
 
     <script>
-        let audioCtx = null;
+        // Logique de détection automatique
+        const musicInput = document.getElementById('musicInput');
+        const fileTypeLabel = document.getElementById('fileTypeLabel');
+        const loopBtn = document.getElementById('loopBtn');
+
+        musicInput.addEventListener('change', function (e) {
+            const file = e.target.files;
+            if (!file) return;
+
+            document.getElementById('fileName').innerText = file.name;
+
+            if (file.name.endsWith('.mmlac')) {
+                fileTypeLabel.innerText = "Format détecté : Morgann Music Looped (mmlac)";
+                fileTypeLabel.style.color = "#00C897"; // Teal
+                loopBtn.style.display = "block"; // Affiche le bouton boucle
+                loopBtn.classList.add('active'); // Activé par défaut pour mmlac
+            } else {
+                fileTypeLabel.innerText = "Format détecté : Morgann Music Standard (mmac)";
+                fileTypeLabel.style.color = "#BF00FF"; // Violet
+                loopBtn.style.display = "none"; // Pas de boucle auto pour mmac
+            }
+        });
+
+        const playBtn = document.getElementById('playBtn');
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
         let audioBuffer = null;
         let currentSource = null;
-        let metadata = null;
-
+        let loopStart = 0;
         let isPlaying = false;
-        let isLoopActive = true;
 
-        document.getElementById('mmacInput').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
+        musicInput.addEventListener('change', async (e) => {
+            const file = e.target.files;
             if (!file) return;
 
             const arrayBuffer = await file.arrayBuffer();
-            const dataView = new DataView(arrayBuffer);
+            const view = new DataView(arrayBuffer);
 
-            // 1. Lire la taille du JSON (4 premiers octets)
-            const jsonSize = dataView.getUint32(0, true);
+            // Lecture de la signature (5 premiers octets)
+            const signature = new TextDecoder().decode(arrayBuffer.slice(0, 5));
 
-            // 2. Extraire et décoder le JSON
-            const jsonBytes = new Uint8Array(arrayBuffer, 4, jsonSize);
-            const jsonStr = new TextDecoder().decode(jsonBytes);
-            metadata = JSON.parse(jsonStr);
+            // Extraction du point de boucle si .mmlac
+            if (signature === "MMLAC") {
+                loopStart = view.getUint32(5, true) / 1000; // Conversion ms -> secondes
+                loopBtn.style.display = "block";
+                loopBtn.classList.add('active');
+            } else {
+                loopStart = 0;
+                loopBtn.style.display = "none";
+            }
 
-            // 3. Extraire le fichier WAV d'origine
-            const audioData = arrayBuffer.slice(4 + jsonSize);
-
-            // 4. Décoder l'audio via Web Audio API
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            audioBuffer = await audioCtx.decodeAudioData(audioData);
-
-            // Afficher les infos
-            document.getElementById('infoBox').innerHTML = `
-      <b>Fichier :</b> ${file.name}<br>
-      <b>Loop Start :</b> ${metadata.loopStart.toFixed(3)}s<br>
-      <b>Loop End :</b> ${metadata.loopEnd.toFixed(3)}s
-    `;
-
-            document.getElementById('playBtn').disabled = false;
+            // Décodage des données audio (on saute le header de 13 octets)
+            const audioData = arrayBuffer.slice(13);
+            audioCtx.decodeAudioData(audioData, (buffer) => {
+                audioBuffer = buffer;
+                document.getElementById('fileName').innerText = file.name;
+                document.getElementById('totalTime').innerText = formatTime(buffer.duration);
+            });
         });
 
-        function togglePlay() {
+        playBtn.addEventListener('click', () => {
             if (isPlaying) {
-                stopAudio();
+                currentSource.stop();
+                playBtn.innerText = "PLAY";
             } else {
-                playAudio();
+                startPlayback();
+                playBtn.innerText = "STOP";
             }
-        }
+            isPlaying = !isPlaying;
+        });
 
-        function playAudio() {
-            if (!audioBuffer) return;
-
+        function startPlayback() {
             currentSource = audioCtx.createBufferSource();
             currentSource.buffer = audioBuffer;
             currentSource.connect(audioCtx.destination);
 
-            if (isLoopActive) {
+            // Application de la logique de boucle propriétaire
+            if (loopBtn.classList.contains('active')) {
                 currentSource.loop = true;
-                currentSource.loopStart = metadata.loopStart;
-                currentSource.loopEnd = metadata.loopEnd;
+                currentSource.loopStart = loopStart;
+                currentSource.loopEnd = audioBuffer.duration;
             }
 
             currentSource.start(0);
-            isPlaying = true;
-            document.getElementById('playBtn').innerText = "Pause";
         }
 
-        function stopAudio() {
-            if (currentSource) {
-                currentSource.stop();
-                currentSource = null;
-            }
-            isPlaying = false;
-            document.getElementById('playBtn').innerText = "Lecture";
-        }
-
-        function toggleLoop() {
-            isLoopActive = !isLoopActive;
-            const btn = document.getElementById('loopBtn');
-
-            if (isLoopActive) {
-                btn.innerText = "Boucle : activé";
-                btn.classList.add('active');
-            } else {
-                btn.innerText = "Boucle : désactivé";
-                btn.classList.remove('active');
-            }
-
-            // Si le morceau est en cours de lecture, on met à jour la boucle en direct
-            if (isPlaying && currentSource) {
-                currentSource.loop = isLoopActive;
-                if (isLoopActive) {
-                    currentSource.loopStart = metadata.loopStart;
-                    currentSource.loopEnd = metadata.loopEnd;
-                }
-            }
+        function formatTime(s) {
+            const min = Math.floor(s / 60);
+            const sec = Math.floor(s % 60);
+            return `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
         }
     </script>
-
 </body>
 
 </html>

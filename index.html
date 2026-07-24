@@ -3,167 +3,142 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Convertisseur WAV vers .MMAC - Morgann Music</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #ffffff;
-            color: #fff;
-            padding: 20px;
-        }
-
-        .card {
-            background: #ffffff;
-            padding: 25px;
-            border-radius: 35px;
-            max-width: 500px;
-            margin: 0 auto;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.753);
-        }
-
-        h2 {
-            color: #FC8FB0;
-            text-align: center;
-            margin-top: 0;
-        }
-
-        .field-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-
-        input[type="file"],
-        input[type="number"] {
-            width: 100%;
-            padding: 8px;
-            border-radius: 50px;
-            border: 1px solid #333;
-            background: #f0f0f0;
-            color: #000000;
-            box-sizing: border-box;
-        }
-
-        .time-inputs {
-            display: flex;
-            gap: 10px;
-        }
-
-        .time-inputs input {
-            width: 33%;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #FC8FB0;
-            border: none;
-            border-radius: 50px;
-            color: #fff;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 15px;
-            font-size: 16px;
-        }
-
-        button:hover {
-            background: #d67b96;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morgann Audio Encoder - Morgann Music Platforms</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+    <div class="background-vibe"></div>
 
-    <div class="card">
-        <h2>WAV ➔ .MMAC Encoder</h2>
+    <main class="glass-container">
+        <header>
+            <div class="logo">Morgann Dev CP</div>
+            <h1>Audio Encoder</h1>
+            <p class="subtitle">Morgann Music Platforms</p>
+        </header>
 
-        <div class="field-group">
-            <label>Fichier Audio (.wav)</label>
-            <input type="file" id="wavInput" accept=".wav">
-        </div>
-
-        <hr style="border-color: #333; margin: 20px 0;">
-
-        <div class="field-group">
-            <label>Début de Boucle (Loop Start)</label>
-            <div class="time-inputs">
-                <input type="number" id="startMin" placeholder="Min" min="0" value="0">
-                <input type="number" id="startSec" placeholder="Sec" min="0" max="59" value="0">
-                <input type="number" id="startMs" placeholder="Ms" min="0" max="999" value="0">
+        <section class="converter-box">
+            <div class="drop-zone" id="drop-zone" onclick="document.getElementById('fileInput').click()">
+                <p>Glissez votre fichier <span>.wav</span> ici</p>
+                <p class="or-text">OU</p>
+                <button type="button" class="btn-browse">PARCOURIR</button>
+                <input type="file" id="fileInput" accept=".wav" hidden>
             </div>
-        </div>
-
-        <div class="field-group">
-            <label>Fin de Boucle (Loop End)</label>
-            <div class="time-inputs">
-                <input type="number" id="endMin" placeholder="Min" min="0" value="0">
-                <input type="number" id="endSec" placeholder="Sec" min="0" max="59" value="0">
-                <input type="number" id="endMs" placeholder="Ms" min="0" max="999" value="0">
+            <!-- Sélecteur de mode -->
+            <div class="mode-selector">
+                <label class="switch">
+                    <input type="checkbox" id="modeToggle" onchange="toggleLoopUI()">
+                    <span class="slider"></span>
+                </label>
+                <span id="modeText">Fichier Standard (.mmac)</span>
             </div>
-        </div>
 
-        <button onclick="convertToMMAC()">Générer & Télécharger .MMAC</button>
-    </div>
+            <!-- Interface de Bouclage (cachée par défaut) -->
+            <div id="loop-ui" class="loop-ui hidden">
+                <h3>Paramètres de la boucle (.mmlac)</h3>
+                <div class="time-inputs">
+                    <div class="input-group">
+                        <label>Min</label>
+                        <input type="number" placeholder="00" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Sec</label>
+                        <input type="number" placeholder="00" min="0" max="59">
+                    </div>
+                    <div class="input-group">
+                        <label>Ms</label>
+                        <input type="number" placeholder="000" min="0" max="999">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="action-buttons">
+                <button class="btn-main">CONVERTIR</button>
+                <button class="btn-secondary" onclick="location.href='player.html'">LECTEUR</button>
+            </div>
+        </section>
+    </main>
 
     <script>
-        function toSeconds(min, sec, ms) {
-            return (parseInt(min || 0) * 60) + parseInt(sec || 0) + (parseInt(ms || 0) / 1000);
+        function toggleLoopUI() {
+            const isChecked = document.getElementById('modeToggle').checked;
+            const loopUI = document.getElementById('loop-ui');
+            const modeText = document.getElementById('modeText');
+
+            if (isChecked) {
+                loopUI.classList.remove('hidden');
+                modeText.innerText = "Fichier Bouclé (.mmlac)";
+            } else {
+                loopUI.classList.add('hidden');
+                modeText.innerText = "Fichier Standard (.mmac)";
+            }
         }
 
-        async function convertToMMAC() {
-            const fileInput = document.getElementById('wavInput');
-            if (!fileInput.files.length) {
-                alert("Sélectionne un fichier .wav d'abord !");
-                return;
+        // --- LOGIQUE DE L'ENCODEUR MORGANN DEV CP ---
+
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('fileInput');
+        const btnConvert = document.querySelector('.btn-main');
+        let selectedFile = null;
+
+        // Gestion de l'import (Drag & Drop + Bouton)
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = "#FFFF00"; });
+        dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = "rgba(255, 255, 255, 0.6)"; });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            handleFile(e.dataTransfer.files);
+        });
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files));
+
+        function handleFile(file) {
+            if (file && file.name.endsWith('.wav')) {
+                selectedFile = file;
+                dropZone.querySelector('p').innerText = `Fichier prêt : ${file.name}`;
+            } else {
+                alert("Format .wav uniquement requis.");
             }
-
-            const file = fileInput.files[0];
-            const arrayBuffer = await file.arrayBuffer();
-
-            const loopStart = toSeconds(
-                document.getElementById('startMin').value,
-                document.getElementById('startSec').value,
-                document.getElementById('startMs').value
-            );
-
-            const loopEnd = toSeconds(
-                document.getElementById('endMin').value,
-                document.getElementById('endSec').value,
-                document.getElementById('endMs').value
-            );
-
-            if (loopEnd <= loopStart) {
-                alert("La fin de boucle doit être supérieure au début !");
-                return;
-            }
-
-            const metadata = {
-                format: "MMAC",
-                version: "1.0",
-                loopStart: loopStart,
-                loopEnd: loopEnd
-            };
-
-            const metadataStr = JSON.stringify(metadata);
-            const metadataEncoder = new TextEncoder();
-            const metadataBytes = metadataEncoder.encode(metadataStr);
-
-            const headerBuffer = new ArrayBuffer(4);
-            const headerView = new DataView(headerBuffer);
-            headerView.setUint32(0, metadataBytes.byteLength, true);
-
-            const mmacBlob = new Blob([headerBuffer, metadataBytes, arrayBuffer], { type: "application/octet-stream" });
-
-            const downloadLink = document.createElement('a');
-            downloadLink.href = URL.createObjectURL(mmacBlob);
-            downloadLink.download = file.name.replace(/\.wav$/i, '') + '.mmac';
-            downloadLink.click();
         }
+
+        // Fonction de conversion (Création du Wrapper .mmlac / .mmac)
+        btnConvert.addEventListener('click', async () => {
+            if (!selectedFile) return alert("Choisis un fichier d'abord !");
+
+            const isLooped = document.getElementById('modeToggle').checked;
+            const arrayBuffer = await selectedFile.arrayBuffer();
+
+            // Création du Header propriétaire "Morgann Music"
+            const signature = isLooped ? "MMLAC" : "MMAC";
+            const header = new TextEncoder().encode(signature);
+
+            let metadata = new Uint8Array(8); // Espace pour LoopStart et LoopEnd
+
+            if (isLooped) {
+                const min = parseInt(document.querySelectorAll('.input-group input').value) || 0;
+                const sec = parseInt(document.querySelectorAll('.input-group input')[1].value) || 0;
+                const ms = parseInt(document.querySelectorAll('.input-group input')[2].value) || 0;
+                const loopStartMs = (min * 60 + sec) * 1000 + ms;
+
+                // On stocke le point de boucle (ms) en binaire
+                const view = new DataView(metadata.buffer);
+                view.setUint32(0, loopStartMs, true);
+                // Fin de boucle = fin du fichier par défaut (0)
+                view.setUint32(4, 0, true);
+            }
+
+            // Assemblage du fichier final : Signature + Metadata + Data Audio
+            const finalBlob = new Blob([header, metadata, new Uint8Array(arrayBuffer)], { type: "application/octet-stream" });
+            const ext = isLooped ? ".mmlac" : ".mmac";
+
+            // Téléchargement automatique
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(finalBlob);
+            link.download = selectedFile.name.replace('.wav', ext);
+            link.click();
+        });
     </script>
+
 
 </body>
 
