@@ -4,13 +4,156 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Morgann Audio Encoder - Morgann Music Platforms</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Audio Encoder - Morgann Music Platforms</title>
+    <style>
+        /* DESIGN LIQUID GLASS - MORGANN DEV CP OFFICIAL STYLES */
+        :root {
+            --neon-yellow: #FFFF00;
+            --accent-teal: #00C897;
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --text-main: #1a1a1a;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #e0fcf6 0%, #f5e6ff 100%);
+            /* Fond Vice City clair */
+            overflow: hidden;
+        }
+
+        .glass-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            width: 450px;
+            text-align: center;
+        }
+
+        header .logo {
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-bottom: 30px;
+        }
+
+        /* ZONE D'IMPORT */
+        .drop-zone {
+            border: 2px dashed var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .drop-zone:hover {
+            background: rgba(255, 255, 255, 0.5);
+            border-color: var(--neon-yellow);
+        }
+
+        .or-text {
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin: 10px 0;
+            opacity: 0.5;
+        }
+
+        .btn-browse {
+            background: rgba(255, 255, 0, 0.2);
+            border: 2px solid var(--neon-yellow);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* PARAMÈTRES DE BOUCLE */
+        .mode-selector {
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .loop-ui {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .time-inputs {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+        }
+
+        .input-group input {
+            width: 60px;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* BOUTONS D'ACTION */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-main {
+            background: var(--neon-yellow);
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 255, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--text-main);
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            opacity: 0.6;
+        }
+    </style>
 </head>
 
 <body>
-    <div class="background-vibe"></div>
-
     <main class="glass-container">
         <header>
             <div class="logo">Morgann Dev CP</div>
@@ -19,127 +162,207 @@
         </header>
 
         <section class="converter-box">
-            <div class="drop-zone" id="drop-zone" onclick="document.getElementById('fileInput').click()">
-                <p>Glissez votre fichier <span>.wav</span> ici</p>
+            <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                <p id="fileStatus">Glissez votre fichier <span>.wav</span> ici</p>
                 <p class="or-text">OU</p>
                 <button type="button" class="btn-browse">PARCOURIR</button>
                 <input type="file" id="fileInput" accept=".wav" hidden>
             </div>
-            <!-- Sélecteur de mode -->
+
             <div class="mode-selector">
-                <label class="switch">
-                    <input type="checkbox" id="modeToggle" onchange="toggleLoopUI()">
-                    <span class="slider"></span>
-                </label>
+                <input type="checkbox" id="modeToggle" onchange="toggleLoopUI()">
                 <span id="modeText">Fichier Standard (.mmac)</span>
             </div>
 
-            <!-- Interface de Bouclage (cachée par défaut) -->
             <div id="loop-ui" class="loop-ui hidden">
-                <h3>Paramètres de la boucle (.mmlac)</h3>
+                <h3>Bouclage (.mmlac)</h3>
                 <div class="time-inputs">
-                    <div class="input-group">
-                        <label>Min</label>
-                        <input type="number" placeholder="00" min="0">
+                    <div class="input-group"><label>Min</label><br><input type="number" id="min" value="0" min="0">
                     </div>
-                    <div class="input-group">
-                        <label>Sec</label>
-                        <input type="number" placeholder="00" min="0" max="59">
+                    <div class="input-group"><label>Sec</label><br><input type="number" id="sec" value="0" min="0"
+                            max="59"></div>
+                    <div class="input-group"><label>Ms</label><br><input type="number" id="ms" value="0" min="0"
+                            max="999"></div>
+                </div>
+
+                <div class="secondary-loops" style="margin-top: 15px; text-align: left; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h4 style="margin: 0; font-size: 0.9rem;">Versions Alternatives (max 5)</h4>
+                        <button type="button" id="addVersionBtn" title="Ajouter une version" style="width: 25px; height: 25px; border-radius: 50%; border: none; background: var(--neon-yellow); font-weight: bold; cursor: pointer;">+</button>
                     </div>
-                    <div class="input-group">
-                        <label>Ms</label>
-                        <input type="number" placeholder="000" min="0" max="999">
+                    <div id="secondaryLoopsList" style="display: flex; flex-direction: column; gap: 8px;">
+                        <!-- Les inputs seront injectés ici -->
                     </div>
                 </div>
             </div>
 
-            <!-- Boutons d'action -->
             <div class="action-buttons">
-                <button class="btn-main">CONVERTIR</button>
-                <button class="btn-secondary" onclick="location.href='player.html'">LECTEUR</button>
+                <button class="btn-main" onclick="processConversion()">CONVERTIR ET TÉLÉCHARGER</button>
+                <button class="btn-secondary"><a href="player.html" style="color: inherit; text-decoration: none;">ACCÉDER AU LECTEUR</a></button>
             </div>
         </section>
     </main>
 
     <script>
-        function toggleLoopUI() {
-            const isChecked = document.getElementById('modeToggle').checked;
-            const loopUI = document.getElementById('loop-ui');
-            const modeText = document.getElementById('modeText');
-
-            if (isChecked) {
-                loopUI.classList.remove('hidden');
-                modeText.innerText = "Fichier Bouclé (.mmlac)";
-            } else {
-                loopUI.classList.add('hidden');
-                modeText.innerText = "Fichier Standard (.mmac)";
-            }
-        }
-
-        // --- LOGIQUE DE L'ENCODEUR MORGANN DEV CP ---
-
-        const dropZone = document.getElementById('drop-zone');
-        const fileInput = document.getElementById('fileInput');
-        const btnConvert = document.querySelector('.btn-main');
         let selectedFile = null;
+        let secondaryFiles = [];
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const addVersionBtn = document.getElementById('addVersionBtn');
+        const secondaryLoopsList = document.getElementById('secondaryLoopsList');
 
-        // Gestion de l'import (Drag & Drop + Bouton)
-        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = "#FFFF00"; });
-        dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = "rgba(255, 255, 255, 0.6)"; });
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            handleFile(e.dataTransfer.files);
-        });
-        fileInput.addEventListener('change', (e) => handleFile(e.target.files));
+        // Gestion Fichiers Principal
+        fileInput.onchange = (e) => handleFile(e.target.files[0]);
+        dropZone.ondragover = (e) => { e.preventDefault(); dropZone.style.borderColor = "#FFFF00"; };
+        dropZone.ondragleave = () => { dropZone.style.borderColor = "rgba(255, 255, 255, 0.6)"; };
+        dropZone.ondrop = (e) => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); };
 
         function handleFile(file) {
             if (file && file.name.endsWith('.wav')) {
                 selectedFile = file;
-                dropZone.querySelector('p').innerText = `Fichier prêt : ${file.name}`;
-            } else {
-                alert("Format .wav uniquement requis.");
+                document.getElementById('fileStatus').innerHTML = `Fichier chargé : <b>${file.name}</b>`;
+            } else { alert("Format .wav uniquement."); }
+        }
+
+        function toggleLoopUI() {
+            const isChecked = document.getElementById('modeToggle').checked;
+            document.getElementById('loop-ui').classList.toggle('hidden', !isChecked);
+            document.getElementById('modeText').innerText = isChecked ? "Fichier Bouclé (.mmlac)" : "Fichier Standard (.mmac)";
+        }
+
+        // Gestion des Fichiers Secondaires
+        addVersionBtn.addEventListener('click', () => {
+            if (secondaryLoopsList.children.length >= 5) {
+                return alert("Maximum 5 versions alternatives atteint.");
+            }
+            const wrapper = document.createElement('div');
+            wrapper.style.display = 'flex';
+            wrapper.style.gap = '5px';
+            wrapper.style.alignItems = 'center';
+
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.wav';
+            input.style.flex = "1";
+            input.style.fontSize = "0.8rem";
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.innerText = 'X';
+            removeBtn.style.background = '#ff4d4d';
+            removeBtn.style.color = 'white';
+            removeBtn.style.border = 'none';
+            removeBtn.style.borderRadius = '5px';
+            removeBtn.style.cursor = 'pointer';
+            
+            removeBtn.onclick = () => {
+                secondaryLoopsList.removeChild(wrapper);
+            };
+
+            wrapper.appendChild(input);
+            wrapper.appendChild(removeBtn);
+            secondaryLoopsList.appendChild(wrapper);
+        });
+
+        // Utilitaire pour obtenir la durée d'un ArrayBuffer .wav
+        async function getAudioDuration(arrayBuffer) {
+            const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const bufferCopy = arrayBuffer.slice(0);
+            try {
+                const audioBuffer = await tempCtx.decodeAudioData(bufferCopy);
+                tempCtx.close();
+                return audioBuffer.duration;
+            } catch (e) {
+                console.error("Erreur de décodage audio", e);
+                return 0;
             }
         }
 
-        // Fonction de conversion (Création du Wrapper .mmlac / .mmac)
-        btnConvert.addEventListener('click', async () => {
-            if (!selectedFile) return alert("Choisis un fichier d'abord !");
+        async function processConversion() {
+            if (!selectedFile) return alert("Sélectionne un fichier principal !");
 
             const isLooped = document.getElementById('modeToggle').checked;
-            const arrayBuffer = await selectedFile.arrayBuffer();
-
-            // Création du Header propriétaire "Morgann Music"
-            const signature = isLooped ? "MMLAC" : "MMAC";
-            const header = new TextEncoder().encode(signature);
-
-            let metadata = new Uint8Array(8); // Espace pour LoopStart et LoopEnd
+            
+            // Fichier Principal
+            const mainArrayBuffer = await selectedFile.arrayBuffer();
+            let allTracksBuffers = [mainArrayBuffer];
+            
+            let finalSignature = "MMAC ";
 
             if (isLooped) {
-                const min = parseInt(document.querySelectorAll('.input-group input').value) || 0;
-                const sec = parseInt(document.querySelectorAll('.input-group input')[1].value) || 0;
-                const ms = parseInt(document.querySelectorAll('.input-group input')[2].value) || 0;
-                const loopStartMs = (min * 60 + sec) * 1000 + ms;
+                const totalMs = (parseInt(document.getElementById('min').value) * 60000) +
+                    (parseInt(document.getElementById('sec').value) * 1000) +
+                    parseInt(document.getElementById('ms').value);
+                const loopStartSec = totalMs / 1000;
 
-                // On stocke le point de boucle (ms) en binaire
-                const view = new DataView(metadata.buffer);
-                view.setUint32(0, loopStartMs, true);
-                // Fin de boucle = fin du fichier par défaut (0)
-                view.setUint32(4, 0, true);
+                const mainDuration = await getAudioDuration(mainArrayBuffer);
+                if (mainDuration === 0) return alert("Erreur lors de la lecture du fichier principal.");
+                
+                const expectedSecDuration = mainDuration - loopStartSec;
+
+                const inputs = secondaryLoopsList.querySelectorAll('input[type="file"]');
+                for (let i = 0; i < inputs.length; i++) {
+                    const f = inputs[i].files[0];
+                    if (f) {
+                        const secBuffer = await f.arrayBuffer();
+                        const secDuration = await getAudioDuration(secBuffer);
+                        
+                        // Tolerance de 0.05 seconde pour la comparaison
+                        if (Math.abs(expectedSecDuration - secDuration) > 0.05) {
+                            return alert(`Le fichier "${f.name}" n'a pas la bonne durée ! (Attendu: ${expectedSecDuration.toFixed(2)}s car la boucle commence à ${loopStartSec}s, Reçu: ${secDuration.toFixed(2)}s)`);
+                        }
+                        allTracksBuffers.push(secBuffer);
+                    }
+                }
+                finalSignature = "MMLA2"; // Nouvelle signature pour multi-pistes
             }
 
-            // Assemblage du fichier final : Signature + Metadata + Data Audio
-            const finalBlob = new Blob([header, metadata, new Uint8Array(arrayBuffer)], { type: "application/octet-stream" });
-            const ext = isLooped ? ".mmlac" : ".mmac";
+            // Construction du binaire
+            // Header Base : Signature(5) + LoopStart(4) + LoopEnd(4) + TrackCount(1) = 14 bytes
+            // TrackSizes : TrackCount * 4 bytes
+            const trackCount = isLooped ? allTracksBuffers.length : 1;
+            const headerBaseSize = 14;
+            const trackSizesSize = trackCount * 4;
+            
+            const metadata = new Uint8Array(headerBaseSize + trackSizesSize);
+            const view = new DataView(metadata.buffer);
 
-            // Téléchargement automatique
+            // 1. Signature
+            const header = new TextEncoder().encode(finalSignature);
+            metadata.set(header, 0);
+
+            // 2. Loop timings
+            if (isLooped) {
+                const totalMs = (parseInt(document.getElementById('min').value) * 60000) +
+                    (parseInt(document.getElementById('sec').value) * 1000) +
+                    parseInt(document.getElementById('ms').value);
+                view.setUint32(5, totalMs, true); // LoopStart
+                view.setUint32(9, 0, true);       // LoopEnd (0 = Fin de fichier)
+            } else {
+                view.setUint32(5, 0, true);
+                view.setUint32(9, 0, true);
+            }
+
+            // 3. TrackCount
+            view.setUint8(13, trackCount);
+
+            // 4. TrackSizes
+            let offset = 14;
+            for (let i = 0; i < trackCount; i++) {
+                view.setUint32(offset, allTracksBuffers[i].byteLength, true);
+                offset += 4;
+            }
+
+            // Concaténation de tout
+            const parts = [metadata];
+            allTracksBuffers.forEach(buf => parts.push(new Uint8Array(buf)));
+            
+            const finalBlob = new Blob(parts, { type: "application/octet-stream" });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(finalBlob);
-            link.download = selectedFile.name.replace('.wav', ext);
+            link.download = selectedFile.name.replace('.wav', isLooped ? '.mmlac' : '.mmac');
             link.click();
-        });
+        }
     </script>
-
-
 </body>
-
 </html>
