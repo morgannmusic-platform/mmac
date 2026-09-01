@@ -185,10 +185,13 @@
                             max="999"></div>
                 </div>
 
-                <div class="secondary-loops" style="margin-top: 15px; text-align: left; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 8px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <div class="secondary-loops"
+                    style="margin-top: 15px; text-align: left; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 8px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                         <h4 style="margin: 0; font-size: 0.9rem;">Versions Alternatives (max 5)</h4>
-                        <button type="button" id="addVersionBtn" title="Ajouter une version" style="width: 25px; height: 25px; border-radius: 50%; border: none; background: var(--neon-yellow); font-weight: bold; cursor: pointer;">+</button>
+                        <button type="button" id="addVersionBtn" title="Ajouter une version"
+                            style="width: 25px; height: 25px; border-radius: 50%; border: none; background: var(--neon-yellow); font-weight: bold; cursor: pointer;">+</button>
                     </div>
                     <div id="secondaryLoopsList" style="display: flex; flex-direction: column; gap: 8px;">
                         <!-- Les inputs seront injectés ici -->
@@ -198,7 +201,11 @@
 
             <div class="action-buttons">
                 <button class="btn-main" onclick="processConversion()">CONVERTIR ET TÉLÉCHARGER</button>
-                <button class="btn-secondary"><a href="player.html" style="color: inherit; text-decoration: none;">ACCÉDER AU LECTEUR</a></button>
+                <button class="btn-secondary"><a href="player.html"
+                        style="color: inherit; text-decoration: none;">ACCÉDER AU LECTEUR</a></button>
+                <button class="btn-secondary"><a href="rvr.html" style="color: inherit; text-decoration: none;">Rhône
+                        Valley Racers</a></button>
+
             </div>
         </section>
     </main>
@@ -254,7 +261,7 @@
             removeBtn.style.border = 'none';
             removeBtn.style.borderRadius = '5px';
             removeBtn.style.cursor = 'pointer';
-            
+
             removeBtn.onclick = () => {
                 secondaryLoopsList.removeChild(wrapper);
             };
@@ -282,11 +289,11 @@
             if (!selectedFile) return alert("Sélectionne un fichier principal !");
 
             const isLooped = document.getElementById('modeToggle').checked;
-            
+
             // Fichier Principal
             const mainArrayBuffer = await selectedFile.arrayBuffer();
             let allTracksBuffers = [mainArrayBuffer];
-            
+
             let finalSignature = "MMAC ";
 
             if (isLooped) {
@@ -297,7 +304,7 @@
 
                 const mainDuration = await getAudioDuration(mainArrayBuffer);
                 if (mainDuration === 0) return alert("Erreur lors de la lecture du fichier principal.");
-                
+
                 const expectedSecDuration = mainDuration - loopStartSec;
 
                 const inputs = secondaryLoopsList.querySelectorAll('input[type="file"]');
@@ -306,7 +313,7 @@
                     if (f) {
                         const secBuffer = await f.arrayBuffer();
                         const secDuration = await getAudioDuration(secBuffer);
-                        
+
                         // Tolerance de 0.05 seconde pour la comparaison
                         if (Math.abs(expectedSecDuration - secDuration) > 0.05) {
                             return alert(`Le fichier "${f.name}" n'a pas la bonne durée ! (Attendu: ${expectedSecDuration.toFixed(2)}s car la boucle commence à ${loopStartSec}s, Reçu: ${secDuration.toFixed(2)}s)`);
@@ -323,7 +330,7 @@
             const trackCount = isLooped ? allTracksBuffers.length : 1;
             const headerBaseSize = 14;
             const trackSizesSize = trackCount * 4;
-            
+
             const metadata = new Uint8Array(headerBaseSize + trackSizesSize);
             const view = new DataView(metadata.buffer);
 
@@ -356,7 +363,7 @@
             // Concaténation de tout
             const parts = [metadata];
             allTracksBuffers.forEach(buf => parts.push(new Uint8Array(buf)));
-            
+
             const finalBlob = new Blob(parts, { type: "application/octet-stream" });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(finalBlob);
@@ -365,4 +372,5 @@
         }
     </script>
 </body>
+
 </html>

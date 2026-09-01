@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +14,8 @@
             user-select: none;
         }
 
-        body, html {
+        body,
+        html {
             width: 100%;
             height: 100%;
             overflow: hidden;
@@ -215,7 +217,8 @@
             font-size: 1rem;
         }
 
-        .option-row select, .option-row input[type="range"] {
+        .option-row select,
+        .option-row input[type="range"] {
             background: #111;
             border: 1px solid rgba(255, 255, 255, 0.2);
             color: #fff;
@@ -229,6 +232,7 @@
         }
     </style>
 </head>
+
 <body>
 
     <div id="desktop-guard">
@@ -297,6 +301,7 @@
 
     <script>
         const video = document.getElementById('bg-video');
+        let videoEnded = false;
         const importModal = document.getElementById('importModal');
         const musicInput = document.getElementById('musicInput');
         const menuOverlay = document.getElementById('menu-overlay');
@@ -322,6 +327,18 @@
         video.addEventListener('timeupdate', () => {
             if (video.currentTime >= 27.9 && !menuOverlay.classList.contains('visible')) {
                 menuOverlay.classList.add('visible');
+            }
+        });
+
+        // Quand la vidéo se termine, la laisser bloquée sur la dernière frame
+        video.addEventListener('ended', () => {
+            videoEnded = true;
+            video.pause();
+            // Positionner légèrement avant la fin pour forcer l'affichage de la dernière image
+            try {
+                video.currentTime = Math.max(0, video.duration - 0.001);
+            } catch (e) {
+                // certains navigateurs peuvent lever une erreur; ignorer
             }
         });
 
@@ -369,7 +386,7 @@
                     if (decodedCount === trackCount) {
                         isAudioLoaded = true;
                         importModal.style.display = 'none';
-                        video.play();
+                        if (!videoEnded) video.play();
                         startPlayback(0);
                     }
                 }, (err) => {
@@ -460,4 +477,5 @@
         });
     </script>
 </body>
+
 </html>

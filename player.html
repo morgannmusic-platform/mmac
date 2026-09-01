@@ -30,7 +30,8 @@
             <div class="album-art">
                 <div class="disc-vinyl"></div>
             </div>
-            <!-- Infos Morceau -->
+
+            <!-- Infos Morceau -->
             <div class="track-info">
                 <h2 id="fileName">En attente de lecture...</h2>
                 <p id="fileTypeLabel" class="badge">Format détecté : --</p>
@@ -46,8 +47,11 @@
 
             <!-- Barre de progression -->
             <div class="progress-container" style="position: relative;">
-                <input type="range" id="progressBar" value="0" step="0.01" max="100" style="width: 100%; cursor: pointer;">
-                <div id="loopMarker" style="position: absolute; width: 4px; height: 15px; background: #00C897; top: 0px; display: none; pointer-events: none; border-radius: 2px; box-shadow: 0 0 5px #00C897;"></div>
+                <input type="range" id="progressBar" value="0" step="0.01" max="100"
+                    style="width: 100%; cursor: pointer;">
+                <div id="loopMarker"
+                    style="position: absolute; width: 4px; height: 15px; background: #00C897; top: 0px; display: none; pointer-events: none; border-radius: 2px; box-shadow: 0 0 5px #00C897;">
+                </div>
                 <div class="time-display">
                     <span id="currentTime">00:00</span>
                     <span id="totalTime">00:00</span>
@@ -70,6 +74,9 @@
                         <path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
                     </svg>
                 </button>
+                <button class="btn-secondary"><a href="rvr.html" style="color: inherit; text-decoration: none;">Rhône
+                        Valley Racers</a></button>
+
             </div>
         </section>
     </main>
@@ -131,10 +138,10 @@
             if (signature === "MMLA2") { // Nouveau format multi-pistes
                 loopStart = view.getUint32(5, true) / 1000;
                 trackCount = view.getUint8(13);
-                
+
                 let currentOffset = 14 + (trackCount * 4); // Début des datas audio
                 let headerOffset = 14;
-                for(let i=0; i<trackCount; i++) {
+                for (let i = 0; i < trackCount; i++) {
                     const size = view.getUint32(headerOffset, true);
                     audioDataOffsets.push({ start: currentOffset, length: size });
                     currentOffset += size;
@@ -190,7 +197,7 @@
             currentTimeDisplay.innerText = "00:00";
             pausedAt = 0;
             activeTrackIndex = 0;
-            
+
             if (signature === "MMLA2" || signature === "MMLAC") {
                 const percent = (loopStart / audioBuffers[0].duration) * 100;
                 loopMarker.style.left = `calc(${percent}% - 2px)`; // -2px pour centrer le marqueur
@@ -198,7 +205,7 @@
             } else {
                 loopMarker.style.display = "none";
             }
-            
+
             buildTrackSelector(audioBuffers.length);
         }
 
@@ -224,52 +231,52 @@
 
         function switchTrack(newIndex) {
             if (newIndex === activeTrackIndex) return;
-            
+
             // Mise à jour visuelle des boutons
             Array.from(trackSelector.children).forEach((btn, idx) => {
                 btn.className = (idx === newIndex) ? 'btn-main' : 'btn-secondary';
             });
-            
+
             if (isPlaying) {
                 const currentTime = audioCtx.currentTime;
                 const visualTime = getAudioCurrentTime();
-                
+
                 if (visualTime < loopStart) {
                     // Dans l'intro, on ne fait pas de fondu croisé immédiat
                     // On modifie juste la programmation au moment où la boucle va commencer
                     const timeUntilLoop = loopStart - visualTime;
                     const triggerTime = currentTime + timeUntilLoop;
-                    
+
                     gainNodes[0].gain.cancelScheduledValues(currentTime);
                     if (activeTrackIndex > 0) gainNodes[activeTrackIndex].gain.cancelScheduledValues(currentTime);
                     gainNodes[newIndex].gain.cancelScheduledValues(currentTime);
-                    
+
                     if (newIndex === 0) {
                         gainNodes[0].gain.setValueAtTime(1.0, currentTime);
                         if (activeTrackIndex > 0) gainNodes[activeTrackIndex].gain.setValueAtTime(0.0, currentTime);
                     } else {
                         gainNodes[0].gain.setValueAtTime(1.0, triggerTime);
                         gainNodes[0].gain.linearRampToValueAtTime(0.0, triggerTime + 0.05);
-                        
+
                         gainNodes[newIndex].gain.setValueAtTime(1.0, currentTime);
                         if (activeTrackIndex > 0) gainNodes[activeTrackIndex].gain.setValueAtTime(0.0, currentTime);
                     }
                 } else {
                     // Dans la boucle, crossfade de 2 secondes
                     const transitionTime = 2.0;
-                    
+
                     // Fade out current
                     gainNodes[activeTrackIndex].gain.cancelScheduledValues(currentTime);
                     gainNodes[activeTrackIndex].gain.setValueAtTime(gainNodes[activeTrackIndex].gain.value, currentTime);
                     gainNodes[activeTrackIndex].gain.linearRampToValueAtTime(0.0, currentTime + transitionTime);
-                    
+
                     // Fade in new
                     gainNodes[newIndex].gain.cancelScheduledValues(currentTime);
                     gainNodes[newIndex].gain.setValueAtTime(gainNodes[newIndex].gain.value, currentTime);
                     gainNodes[newIndex].gain.linearRampToValueAtTime(1.0, currentTime + transitionTime);
                 }
             }
-            
+
             activeTrackIndex = newIndex;
         }
 
@@ -282,7 +289,7 @@
 
         progressBar.addEventListener('mousedown', () => isDragging = true);
         progressBar.addEventListener('touchstart', () => isDragging = true, { passive: true });
-        
+
         progressBar.addEventListener('input', () => {
             const seekTime = parseFloat(progressBar.value);
             currentTimeDisplay.innerText = formatTime(seekTime);
@@ -299,7 +306,7 @@
             }
             isDragging = false;
         });
-        
+
         progressBar.addEventListener('mouseup', () => isDragging = false);
         progressBar.addEventListener('touchend', () => isDragging = false);
 
@@ -324,26 +331,26 @@
         function getAudioCurrentTime() {
             if (!isPlaying || currentSources.length === 0) return pausedAt;
             let elapsed = audioCtx.currentTime - playbackStartTime;
-            
+
             // Calcul du temps visuel avec prise en charge de la boucle
             if (loopBtn.classList.contains('active') && elapsed + pausedAt >= audioBuffers[0].duration) {
                 const loopDuration = audioBuffers[0].duration - loopStart;
                 const timePastEnd = (elapsed + pausedAt) - audioBuffers[0].duration;
                 elapsed = loopStart + (timePastEnd % loopDuration) - pausedAt;
             }
-            
+
             return Math.min(pausedAt + elapsed, audioBuffers[0].duration);
         }
 
         function updateProgress() {
             if (!isPlaying) return;
             const currentT = getAudioCurrentTime();
-            
+
             if (!isDragging) {
                 progressBar.value = currentT;
                 currentTimeDisplay.innerText = formatTime(currentT);
             }
-            
+
             // Fin de la piste (si la boucle n'est pas active)
             if (!loopBtn.classList.contains('active') && currentT >= audioBuffers[0].duration) {
                 isPlaying = false;
@@ -354,21 +361,21 @@
                 cancelAnimationFrame(animationId);
                 return;
             }
-            
+
             animationId = requestAnimationFrame(updateProgress);
         }
 
         function startPlayback(offset = 0) {
             currentSources = [];
             gainNodes = [];
-            
+
             const isLooping = loopBtn.classList.contains('active');
-            
+
             for (let i = 0; i < audioBuffers.length; i++) {
                 const source = audioCtx.createBufferSource();
                 source.buffer = audioBuffers[i];
                 const gainNode = audioCtx.createGain();
-                
+
                 if (i === 0) {
                     // Piste principale
                     if (activeTrackIndex === 0) {
@@ -382,34 +389,34 @@
                             gainNode.gain.value = 0.0;
                         }
                     }
-                    
+
                     if (isLooping) {
                         source.loop = true;
                         source.loopStart = loopStart;
                         source.loopEnd = audioBuffers[0].duration;
                     }
                     source.start(0, offset);
-                    
+
                     source.onended = () => {
                         if (!loopBtn.classList.contains('active') && isPlaying) {
-                           isPlaying = false;
-                           playBtn.innerText = "PLAY";
-                           pausedAt = 0;
-                           progressBar.value = 0;
-                           currentTimeDisplay.innerText = "00:00";
-                           cancelAnimationFrame(animationId);
+                            isPlaying = false;
+                            playBtn.innerText = "PLAY";
+                            pausedAt = 0;
+                            progressBar.value = 0;
+                            currentTimeDisplay.innerText = "00:00";
+                            cancelAnimationFrame(animationId);
                         }
                     };
                 } else {
                     // Pistes alternatives (Boucle uniquement)
                     gainNode.gain.value = (i === activeTrackIndex) ? 1.0 : 0.0;
-                    
+
                     if (isLooping) {
                         source.loop = true;
                         source.loopStart = 0; // Les alternatives n'ont que l'audio de la boucle
                         source.loopEnd = audioBuffers[i].duration;
                     }
-                    
+
                     if (offset < loopStart) {
                         // Programme le démarrage des alternatives exactement au loopStart
                         source.start(audioCtx.currentTime + (loopStart - offset), 0);
@@ -418,14 +425,14 @@
                         source.start(0, offset - loopStart);
                     }
                 }
-                
+
                 source.connect(gainNode);
                 gainNode.connect(audioCtx.destination);
-                
+
                 currentSources.push(source);
                 gainNodes.push(gainNode);
             }
-            
+
             playbackStartTime = audioCtx.currentTime;
             animationId = requestAnimationFrame(updateProgress);
         }
@@ -437,4 +444,5 @@
         }
     </script>
 </body>
+
 </html>
