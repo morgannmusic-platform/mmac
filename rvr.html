@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhône Valley Racers - Launcher</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            color: #fff;
+        }
+
+        /* Restriction Mobile */
+        #desktop-guard {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            #desktop-guard {
+                display: flex;
+            }
+        }
+
+        /* Vidéo de fond */
+        #bg-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        /* Modale d'import initiale */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            max-width: 450px;
+            width: 90%;
+        }
+
+        .modal-card h2 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .drop-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 30px 20px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone:hover {
+            border-color: #00C897;
+            background: rgba(0, 200, 151, 0.05);
+        }
+
+        .btn-browse {
+            background: #00C897;
+            color: #000;
+            font-weight: bold;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-browse:hover {
+            transform: scale(1.05);
+        }
+
+        /* Overlay des Boutons du Menu */
+        #menu-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding-left: 10%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+
+        #menu-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .menu-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 250px;
+        }
+
+        .btn-menu {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 14px 24px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-radius: 8px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.25s ease;
+            text-align: left;
+        }
+
+        .btn-menu:hover {
+            background: rgba(255, 255, 255, 0.9);
+            color: #000;
+            transform: translateX(10px);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+        }
+
+        /* Panneau de configuration (Options) & Écran Noir (Quitter) */
+        .overlay-panel {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(15px);
+            z-index: 500;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .overlay-panel.active {
+            display: flex;
+        }
+
+        .btn-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 2.5rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+
+        .btn-close:hover {
+            color: #00C897;
+        }
+
+        .options-box {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .option-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .option-row select, .option-row input[type="range"] {
+            background: #111;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        /* Écran d'Extinction (Quitter) */
+        #quit-panel {
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="desktop-guard">
+        <p>Cette expérience est uniquement accessible sur un ordinateur.</p>
+    </div>
+
+    <video id="bg-video" muted playsinline preload="auto">
+        <source src="video sortie rvr.mp4" type="video/mp4">
+    </video>
+
+    <div class="modal-overlay" id="importModal">
+        <div class="modal-card">
+            <h2>Rhône Valley Racers</h2>
+            <p style="opacity: 0.7; font-size: 0.9rem;">Sélectionnez votre fichier audio pour démarrer la session</p>
+            <div class="drop-zone" onclick="document.getElementById('musicInput').click()">
+                <p>Importer un fichier <strong>.mmlac</strong></p>
+                <button type="button" class="btn-browse">PARCOURIR</button>
+                <input type="file" id="musicInput" accept=".mmlac,.mmac" hidden>
+            </div>
+        </div>
+    </div>
+
+    <div id="menu-overlay">
+        <div class="menu-actions">
+            <button class="btn-menu" id="btn-play">Lancer</button>
+            <button class="btn-menu" id="btn-options">Option</button>
+            <button class="btn-menu" id="btn-quit">Quitter</button>
+        </div>
+    </div>
+
+    <div class="overlay-panel" id="options-panel">
+        <button class="btn-close" id="close-options">&times;</button>
+        <h2 style="margin-bottom: 30px; letter-spacing: 2px;">OPTIONS DU JEU</h2>
+        <div class="options-box">
+            <div class="option-row">
+                <label>Qualité Graphique</label>
+                <select>
+                    <option>Ultra</option>
+                    <option selected>Élevé</option>
+                    <option>Moyen</option>
+                    <option>Basse</option>
+                </select>
+            </div>
+            <div class="option-row">
+                <label>Résolution</label>
+                <select>
+                    <option>1920x1080 (16:9)</option>
+                    <option>2560x1440 (16:9)</option>
+                    <option>3840x2160 (16:9)</option>
+                </select>
+            </div>
+            <div class="option-row">
+                <label>Volume Global</label>
+                <input type="range" min="0" max="100" value="80">
+            </div>
+            <div class="option-row">
+                <label>Ray Tracing</label>
+                <input type="checkbox" checked>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay-panel" id="quit-panel">
+        <button class="btn-close" id="close-quit">&times;</button>
+    </div>
+
+    <script>
+        const video = document.getElementById('bg-video');
+        const importModal = document.getElementById('importModal');
+        const musicInput = document.getElementById('musicInput');
+        const menuOverlay = document.getElementById('menu-overlay');
+
+        const optionsPanel = document.getElementById('options-panel');
+        const quitPanel = document.getElementById('quit-panel');
+
+        const btnOptions = document.getElementById('btn-options');
+        const btnQuit = document.getElementById('btn-quit');
+        const closeOptions = document.getElementById('close-options');
+        const closeQuit = document.getElementById('close-quit');
+
+        // Moteur Audio Web Audio API
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let audioBuffers = [];
+        let currentSources = [];
+        let gainNodes = [];
+        let activeTrackIndex = 0;
+        let loopStart = 0;
+        let isAudioLoaded = false;
+
+        // Écoute de la vidéo pour afficher les boutons à 27.9 secondes
+        video.addEventListener('timeupdate', () => {
+            if (video.currentTime >= 27.9 && !menuOverlay.classList.contains('visible')) {
+                menuOverlay.classList.add('visible');
+            }
+        });
+
+        // Traitement du fichier audio au chargement
+        musicInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const arrayBuffer = await file.arrayBuffer();
+            const view = new DataView(arrayBuffer);
+
+            const signature = new TextDecoder().decode(arrayBuffer.slice(0, 5));
+            let trackCount = 1;
+            let audioDataOffsets = [];
+
+            if (signature === "MMLA2") {
+                loopStart = view.getUint32(5, true) / 1000;
+                trackCount = view.getUint8(13);
+                let currentOffset = 14 + (trackCount * 4);
+                let headerOffset = 14;
+                for (let i = 0; i < trackCount; i++) {
+                    const size = view.getUint32(headerOffset, true);
+                    audioDataOffsets.push({ start: currentOffset, length: size });
+                    currentOffset += size;
+                    headerOffset += 4;
+                }
+            } else if (signature === "MMLAC") {
+                loopStart = view.getUint32(5, true) / 1000;
+                trackCount = 1;
+                audioDataOffsets.push({ start: 13, length: arrayBuffer.byteLength - 13 });
+            } else {
+                loopStart = 0;
+                trackCount = 1;
+                audioDataOffsets.push({ start: 13, length: arrayBuffer.byteLength - 13 });
+            }
+
+            audioBuffers = [];
+            let decodedCount = 0;
+
+            for (let i = 0; i < trackCount; i++) {
+                const slice = arrayBuffer.slice(audioDataOffsets[i].start, audioDataOffsets[i].start + audioDataOffsets[i].length);
+                audioCtx.decodeAudioData(slice, (buffer) => {
+                    audioBuffers[i] = buffer;
+                    decodedCount++;
+                    if (decodedCount === trackCount) {
+                        isAudioLoaded = true;
+                        importModal.style.display = 'none';
+                        video.play();
+                        startPlayback(0);
+                    }
+                }, (err) => {
+                    console.error("Erreur de décodage audio", err);
+                });
+            }
+        });
+
+        function startPlayback(offset = 0) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            currentSources.forEach(s => s.stop());
+            currentSources = [];
+            gainNodes = [];
+
+            for (let i = 0; i < audioBuffers.length; i++) {
+                const source = audioCtx.createBufferSource();
+                source.buffer = audioBuffers[i];
+                const gainNode = audioCtx.createGain();
+
+                if (i === 0) {
+                    gainNode.gain.value = (activeTrackIndex === 0) ? 1.0 : 0.0;
+                    source.loop = true;
+                    source.loopStart = loopStart;
+                    source.loopEnd = audioBuffers[0].duration;
+                    source.start(0, offset);
+                } else {
+                    gainNode.gain.value = (i === activeTrackIndex) ? 1.0 : 0.0;
+                    source.loop = true;
+                    source.loopStart = 0;
+                    source.loopEnd = audioBuffers[i].duration;
+
+                    if (offset < loopStart) {
+                        source.start(audioCtx.currentTime + (loopStart - offset), 0);
+                    } else {
+                        source.start(0, offset - loopStart);
+                    }
+                }
+
+                source.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                currentSources.push(source);
+                gainNodes.push(gainNode);
+            }
+        }
+
+        // Basculement de version avec fondu croisé (2s)
+        function switchTrack(newIndex) {
+            if (newIndex === activeTrackIndex || !gainNodes[newIndex]) return;
+
+            const currentTime = audioCtx.currentTime;
+            const transitionTime = 2.0;
+
+            // Fondu sortant de la piste courante
+            gainNodes[activeTrackIndex].gain.cancelScheduledValues(currentTime);
+            gainNodes[activeTrackIndex].gain.setValueAtTime(gainNodes[activeTrackIndex].gain.value, currentTime);
+            gainNodes[activeTrackIndex].gain.linearRampToValueAtTime(0.0, currentTime + transitionTime);
+
+            // Fondu entrant de la nouvelle version
+            gainNodes[newIndex].gain.cancelScheduledValues(currentTime);
+            gainNodes[newIndex].gain.setValueAtTime(gainNodes[newIndex].gain.value, currentTime);
+            gainNodes[newIndex].gain.linearRampToValueAtTime(1.0, currentTime + transitionTime);
+
+            activeTrackIndex = newIndex;
+        }
+
+        // Actions des Boutons
+        btnOptions.addEventListener('click', () => {
+            optionsPanel.classList.add('active');
+            switchTrack(1); // Version 1
+        });
+
+        closeOptions.addEventListener('click', () => {
+            optionsPanel.classList.remove('active');
+            switchTrack(0); // Retour à la version Originale
+        });
+
+        btnQuit.addEventListener('click', () => {
+            quitPanel.classList.add('active');
+            switchTrack(2); // Version 2
+        });
+
+        closeQuit.addEventListener('click', () => {
+            quitPanel.classList.remove('active');
+            switchTrack(0); // Retour à la version Originale
+        });
+    </script>
+</body>
+</html>
