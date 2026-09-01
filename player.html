@@ -188,6 +188,33 @@
             }
         });
 
+        // Détection automatique du fichier passé par URL
+        window.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const fileUrl = urlParams.get('file');
+
+            if (fileUrl) {
+                try {
+                    const response = await fetch(fileUrl);
+                    const blob = await response.blob();
+                    const fileName = decodeURIComponent(fileUrl.split('/').pop());
+
+                    // Simulation de l'objet File pour réutiliser ta logique existante
+                    const file = new File([blob], fileName);
+
+                    // Injection dans un DataTransfer pour simuler la sélection par <input>
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    musicInput.files = dataTransfer.files;
+
+                    // Déclencher l'événement 'change' existant
+                    musicInput.dispatchEvent(new Event('change', { bubbles: true }));
+                } catch (err) {
+                    console.error("Erreur de chargement du fichier local:", err);
+                }
+            }
+        });
+
         function onAllTracksDecoded(fileName, signature) {
             document.getElementById('fileName').innerText = fileName;
             document.getElementById('totalTime').innerText = formatTime(audioBuffers[0].duration);
