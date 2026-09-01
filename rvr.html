@@ -347,6 +347,14 @@
             const file = e.target.files[0];
             if (!file) return;
 
+            // Certains navigateurs gardent l'AudioContext suspendu jusqu'à
+            // une interaction utilisateur; tenter de le reprendre ici.
+            try {
+                await audioCtx.resume();
+            } catch (err) {
+                // ignorer
+            }
+
             const arrayBuffer = await file.arrayBuffer();
             const view = new DataView(arrayBuffer);
 
@@ -395,9 +403,13 @@
             }
         });
 
-        function startPlayback(offset = 0) {
+        async function startPlayback(offset = 0) {
             if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
+                try {
+                    await audioCtx.resume();
+                } catch (e) {
+                    // ignore
+                }
             }
 
             currentSources.forEach(s => s.stop());
